@@ -68,7 +68,7 @@ test('picking a theme starts that scene, and back returns to the picker', async 
     expect(screen.getByRole('button', { name: 'Items to find' })).toBeTruthy();
 
     await user.click(screen.getByRole('button', { name: 'Back to themes' }));
-    expect(screen.getByText('Pick a place to search')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Market stall/ })).toBeTruthy();
 });
 
 function getMarket() {

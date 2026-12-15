@@ -30,7 +30,6 @@ export function ItemsButton({ items, foundIds }: ItemsButtonProps) {
                 onOpenAutoFocus={(event) => event.preventDefault()}
                 className="w-[min(20rem,calc(100vw-2.5rem))] gap-3 rounded-2xl border-2 border-amber-950 bg-amber-50 p-3 text-amber-950 shadow-[0_6px_0_#451a03,0_12px_24px_rgb(0_0_0/0.5)]"
             >
-                <p className="font-bold">Find these</p>
                 <ul className="grid grid-cols-2 gap-2">
                     {items.map((item) => {
                         const isFound = foundIds.includes(item.id);
@@ -43,7 +42,11 @@ export function ItemsButton({ items, foundIds }: ItemsButtonProps) {
                                 )}
                             >
                                 <span className="relative">
-                                    <img src={item.url} alt="" className="size-9 object-contain" />
+                                    <img
+                                        src={item.iconUrl}
+                                        alt=""
+                                        className="size-9 object-contain drop-shadow-[0_1px_2px_rgb(69_26_3/0.5)]"
+                                    />
                                     {isFound && (
                                         <Check className="absolute inset-0 m-auto size-6 rounded-full bg-green-600 p-1 text-white" />
                                     )}
