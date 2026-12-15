@@ -18,3 +18,20 @@ npm run dev
 Open it on a phone (the dev server listens on your network), or use your browser's mobile view.
 
 `npm run check` runs types, lint, format check and tests.
+
+## Testing speed on a phone
+
+The dev server runs React in dev mode, which is much slower. To judge how smooth pan and zoom feel, test the production build:
+
+```
+npm run build
+npm run preview
+```
+
+The preview server also listens on your network, so open the printed network URL on the phone.
+
+Things that keep panning smooth:
+
+- **The picture moves as one GPU layer.** The zoomed content has `will-change: transform`, so the phone moves it as a ready-made layer instead of repainting the background, 10 item images and the click map on every frame.
+- **No `backdrop-blur` over the picture.** A blurred see-through panel has to re-blur what is behind it on every frame of a drag. The top buttons use plain transparency instead.
+- **Only the timer ticks.** The clock is its own small component, so the scene does not re-render every second.

@@ -20,21 +20,8 @@ export function SceneGame({ scene, onExit }: SceneGameProps) {
     const [foundIds, setFoundIds] = useState<string[]>([]);
     const [feedback, setFeedback] = useState<Feedback | null>(null);
     const [startedAt, setStartedAt] = useState(Date.now);
-    const [now, setNow] = useState(Date.now);
+    const [finishedAt, setFinishedAt] = useState<number | null>(null);
     const pointerDownAt = useRef<{ x: number; y: number } | null>(null);
-
-    const isFinished = foundIds.length === items.length;
-    const elapsedSeconds = Math.floor((now - startedAt) / 1000);
-
-    useEffect(() => {
-        if (isFinished) {
-            return undefined;
-        }
-        const interval = setInterval(() => setNow(Date.now()), 1000);
-        return () => {
-            clearInterval(interval);
-        };
-    }, [isFinished]);
 
     function handlePointerDown(event: PointerEvent) {
         pointerDownAt.current = { x: event.clientX, y: event.clientY };
@@ -56,7 +43,9 @@ export function SceneGame({ scene, onExit }: SceneGameProps) {
         });
         if (item !== undefined) {
             setFoundIds([...foundIds, item.id]);
-            setNow(Date.now());
+            if (foundIds.length + 1 === items.length) {
+                setFinishedAt(Date.now());
+            }
         }
     }
 
@@ -64,14 +53,14 @@ export function SceneGame({ scene, onExit }: SceneGameProps) {
         setFoundIds([]);
         setFeedback(null);
         setStartedAt(Date.now());
-        setNow(Date.now());
+        setFinishedAt(null);
     }
 
     return (
         <main className="fixed inset-0 bg-stone-950 text-stone-50 select-none">
             <div className="relative mx-auto h-full max-w-[480px] overflow-hidden">
                 <TransformWrapper minScale={1} maxScale={5} centerOnInit limitToBounds doubleClick={{ step: 1 }}>
-                    <TransformComponent wrapperClass="size-full!">
+                    <TransformComponent wrapperClass="size-full!" contentClass="will-change-transform">
                         <div className="relative h-dvh" style={{ aspectRatio: `${sceneWidth} / ${sceneHeight}` }}>
                             <img
                                 src={scene.backgroundUrl}
@@ -137,21 +126,22 @@ export function SceneGame({ scene, onExit }: SceneGameProps) {
                     type="button"
                     aria-label="Back to themes"
                     onClick={onExit}
-                    className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] left-3 grid size-9 place-items-center rounded-full bg-stone-950/70 shadow-lg backdrop-blur active:scale-95"
+                    className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] left-3 grid size-9 place-items-center rounded-full bg-stone-950/80 shadow-lg active:scale-95"
                 >
                     <ChevronLeft className="size-5" />
                 </button>
 
-                <p className="pointer-events-none absolute top-[calc(env(safe-area-inset-top)+0.75rem)] left-1/2 -translate-x-1/2 rounded-full bg-stone-950/70 px-4 py-1.5 text-sm font-semibold tabular-nums shadow-lg backdrop-blur">
-                    {foundIds.length} / {items.length} · {formatSeconds(elapsedSeconds)}
+                <p className="pointer-events-none absolute top-[calc(env(safe-area-inset-top)+0.75rem)] left-1/2 -translate-x-1/2 rounded-full bg-stone-950/80 px-4 py-1.5 text-sm font-semibold tabular-nums shadow-lg">
+                    {foundIds.length} / {items.length} ·{' '}
+                    <Timer key={startedAt} startedAt={startedAt} finishedAt={finishedAt} />
                 </p>
 
                 <ItemsButton items={items} foundIds={foundIds} />
 
-                {isFinished && (
+                {finishedAt !== null && (
                     <div className="absolute inset-0 z-30 grid animate-in place-content-center gap-5 bg-stone-950/70 p-6 text-center fade-in">
                         <p className="text-3xl font-bold">All {items.length} found!</p>
-                        <p className="text-stone-300">Your time: {formatSeconds(elapsedSeconds)}</p>
+                        <p className="text-stone-300">Your time: {formatSeconds(finishedAt - startedAt)}</p>
                         <button
                             type="button"
                             onClick={handleRestart}
@@ -166,7 +156,29 @@ export function SceneGame({ scene, onExit }: SceneGameProps) {
     );
 }
 
-function formatSeconds(totalSeconds: number) {
+type TimerProps = {
+    startedAt: number;
+    finishedAt: number | null;
+};
+
+function Timer({ startedAt, finishedAt }: TimerProps) {
+    const [now, setNow] = useState(Date.now);
+
+    useEffect(() => {
+        if (finishedAt !== null) {
+            return undefined;
+        }
+        const interval = setInterval(() => setNow(Date.now()), 1000);
+        return () => {
+            clearInterval(interval);
+        };
+    }, [finishedAt]);
+
+    return formatSeconds((finishedAt ?? now) - startedAt);
+}
+
+function formatSeconds(milliseconds: number) {
+    const totalSeconds = Math.floor(milliseconds / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = String(totalSeconds % 60).padStart(2, '0');
     return `${minutes}:${seconds}`;
