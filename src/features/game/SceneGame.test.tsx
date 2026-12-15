@@ -2,20 +2,21 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 
-import { market } from '@/features/game/market.ts';
-import { MarketGame } from '@/features/game/MarketGame.tsx';
+import { App } from '@/App.tsx';
+import { SceneGame } from '@/features/game/SceneGame.tsx';
+import { scenes } from '@/features/game/scenes.ts';
 
 test('tapping an item marks it found and the basket button toggles the item list', async () => {
     const user = userEvent.setup();
-    const { container } = render(<MarketGame />);
-    const [firstItem] = market.items;
+    const { container } = render(<SceneGame scene={getMarket()} onExit={() => undefined} />);
+    const [firstItem] = getMarket().items;
     if (firstItem === undefined) {
         throw new Error('The market has no items');
     }
 
     fireEvent.click(getPolygon(container, firstItem.id));
 
-    expect(screen.getByText(`1 / ${market.items.length}`, { exact: false })).toBeTruthy();
+    expect(screen.getByText(`1 / ${getMarket().items.length}`, { exact: false })).toBeTruthy();
     expect(container.querySelector(`polygon[data-item-id="${firstItem.id}"]`)).toBeNull();
 
     const button = screen.getByRole('button', { name: 'Items to find' });
@@ -28,8 +29,8 @@ test('tapping an item marks it found and the basket button toggles the item list
 });
 
 test('a tap that drags is a pan, not a find', () => {
-    const { container } = render(<MarketGame />);
-    const [firstItem] = market.items;
+    const { container } = render(<SceneGame scene={getMarket()} onExit={() => undefined} />);
+    const [firstItem] = getMarket().items;
     if (firstItem === undefined) {
         throw new Error('The market has no items');
     }
@@ -42,13 +43,13 @@ test('a tap that drags is a pan, not a find', () => {
 });
 
 test('finding every item shows the win screen', () => {
-    const { container } = render(<MarketGame />);
+    const { container } = render(<SceneGame scene={getMarket()} onExit={() => undefined} />);
 
-    for (const item of market.items) {
+    for (const item of getMarket().items) {
         fireEvent.click(getPolygon(container, item.id));
     }
 
-    expect(screen.getByText(`All ${market.items.length} found!`)).toBeTruthy();
+    expect(screen.getByText(`All ${getMarket().items.length} found!`)).toBeTruthy();
 });
 
 function getPolygon(container: HTMLElement, itemId: string) {
@@ -57,4 +58,23 @@ function getPolygon(container: HTMLElement, itemId: string) {
         throw new Error(`No polygon for ${itemId}`);
     }
     return polygon;
+}
+
+test('picking a theme starts that scene, and back returns to the picker', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /Market stall/ }));
+    expect(screen.getByRole('button', { name: 'Items to find' })).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Back to themes' }));
+    expect(screen.getByText('Pick a place to search')).toBeTruthy();
+});
+
+function getMarket() {
+    const market = scenes.find((scene) => scene.id === 'market');
+    if (market === undefined) {
+        throw new Error('No market scene');
+    }
+    return market;
 }

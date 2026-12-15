@@ -1,7 +1,7 @@
 import { Check, ShoppingBasket } from 'lucide-react';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover.tsx';
-import type { SceneItem } from '@/features/game/market.ts';
+import type { SceneItem } from '@/features/game/scenes.ts';
 import { cn } from '@/lib/utils.ts';
 
 type ItemsButtonProps = {
@@ -16,16 +16,16 @@ export function ItemsButton({ items, foundIds }: ItemsButtonProps) {
         <Popover>
             <PopoverTrigger
                 aria-label="Items to find"
-                className="fixed bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] left-5 z-20 grid size-16 -rotate-6 place-items-center rounded-2xl border-2 border-amber-950 bg-linear-to-b from-amber-200 via-amber-400 to-amber-600 text-amber-950 shadow-[inset_0_2px_0_rgb(255_255_255/0.6),0_6px_0_#451a03,0_12px_18px_rgb(0_0_0/0.5)] transition-[translate,box-shadow] duration-75 active:translate-y-1.5 active:shadow-[inset_0_2px_0_rgb(255_255_255/0.6),0_0_0_#451a03,0_4px_8px_rgb(0_0_0/0.5)] data-[state=open]:translate-y-1 data-[state=open]:shadow-[inset_0_2px_0_rgb(255_255_255/0.6),0_2px_0_#451a03,0_6px_10px_rgb(0_0_0/0.5)]"
+                className="absolute right-5 bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] z-20 grid size-16 rotate-6 place-items-center rounded-2xl border-2 border-amber-950 bg-linear-to-b from-amber-200 via-amber-400 to-amber-600 text-amber-950 shadow-[inset_0_2px_0_rgb(255_255_255/0.6),0_6px_0_#451a03,0_12px_18px_rgb(0_0_0/0.5)] transition-[translate,box-shadow] duration-75 active:translate-y-1.5 active:shadow-[inset_0_2px_0_rgb(255_255_255/0.6),0_0_0_#451a03,0_4px_8px_rgb(0_0_0/0.5)] data-[state=open]:translate-y-1 data-[state=open]:shadow-[inset_0_2px_0_rgb(255_255_255/0.6),0_2px_0_#451a03,0_6px_10px_rgb(0_0_0/0.5)]"
             >
                 <ShoppingBasket className="size-8 drop-shadow-[0_1px_0_rgb(255_255_255/0.5)]" strokeWidth={2.25} />
-                <span className="absolute -top-2 -right-2 grid size-6 rotate-6 place-items-center rounded-full border-2 border-amber-950 bg-red-500 text-xs font-bold text-white tabular-nums">
+                <span className="absolute -top-2 -left-2 grid size-6 -rotate-6 place-items-center rounded-full border-2 border-amber-950 bg-red-500 text-xs font-bold text-white tabular-nums">
                     {remainingCount}
                 </span>
             </PopoverTrigger>
             <PopoverContent
                 side="top"
-                align="start"
+                align="end"
                 sideOffset={18}
                 onOpenAutoFocus={(event) => event.preventDefault()}
                 className="w-[min(20rem,calc(100vw-2.5rem))] gap-3 rounded-2xl border-2 border-amber-950 bg-amber-50 p-3 text-amber-950 shadow-[0_6px_0_#451a03,0_12px_24px_rgb(0_0_0/0.5)]"

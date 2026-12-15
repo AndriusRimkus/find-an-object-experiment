@@ -1,16 +1,22 @@
+import { ChevronLeft } from 'lucide-react';
 import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 
 import { ItemsButton } from '@/features/game/ItemsButton.tsx';
-import { market } from '@/features/game/market.ts';
+import type { Scene } from '@/features/game/scenes.ts';
 import { cn } from '@/lib/utils.ts';
 
-const { items, width: sceneWidth, height: sceneHeight } = market;
 const maxTapTravel = 10;
 
 type Feedback = { key: number; leftPercent: number; topPercent: number; foundName: string | null };
 
-export function MarketGame() {
+type SceneGameProps = {
+    scene: Scene;
+    onExit: () => void;
+};
+
+export function SceneGame({ scene, onExit }: SceneGameProps) {
+    const { items, width: sceneWidth, height: sceneHeight } = scene;
     const [foundIds, setFoundIds] = useState<string[]>([]);
     const [feedback, setFeedback] = useState<Feedback | null>(null);
     const [startedAt, setStartedAt] = useState(Date.now);
@@ -68,8 +74,8 @@ export function MarketGame() {
                     <TransformComponent wrapperClass="size-full!">
                         <div className="relative h-dvh" style={{ aspectRatio: `${sceneWidth} / ${sceneHeight}` }}>
                             <img
-                                src={market.backgroundUrl}
-                                alt="A busy market stall"
+                                src={scene.backgroundUrl}
+                                alt={scene.title}
                                 draggable={false}
                                 className="absolute inset-0 size-full"
                             />
@@ -126,6 +132,15 @@ export function MarketGame() {
                         </div>
                     </TransformComponent>
                 </TransformWrapper>
+
+                <button
+                    type="button"
+                    aria-label="Back to themes"
+                    onClick={onExit}
+                    className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] left-3 grid size-9 place-items-center rounded-full bg-stone-950/70 shadow-lg backdrop-blur active:scale-95"
+                >
+                    <ChevronLeft className="size-5" />
+                </button>
 
                 <p className="pointer-events-none absolute top-[calc(env(safe-area-inset-top)+0.75rem)] left-1/2 -translate-x-1/2 rounded-full bg-stone-950/70 px-4 py-1.5 text-sm font-semibold tabular-nums shadow-lg backdrop-blur">
                     {foundIds.length} / {items.length} · {formatSeconds(elapsedSeconds)}

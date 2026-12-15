@@ -1,0 +1,9 @@
+{
+    "name": "Find it",
+    "short_name": "Find it",
+    "display": "fullscreen",
+    "orientation": "portrait",
+    "background_color": "#0c0a09",
+    "theme_color": "#0c0a09",
+    "start_url": "./"
+}
