@@ -8,4 +8,5 @@ export default defineConfig({
     resolve: { tsconfigPaths: true },
     base: './',
     server: { host: true },
+    preview: { host: true },
 });
