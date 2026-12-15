@@ -20,6 +20,7 @@ const sceneTitles = [
     { id: 'market', title: 'Market stall' },
     { id: 'storage-room', title: 'Storage room' },
     { id: 'thrift', title: 'Thrift store' },
+    { id: 'general-store', title: 'General store' },
 ];
 
 export const scenes = sceneTitles
