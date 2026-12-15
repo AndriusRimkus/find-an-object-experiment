@@ -4,6 +4,7 @@ type Hotspots = {
         id: string;
         name: string;
         image: string;
+        icon: string;
         x: number;
         y: number;
         width: number;
@@ -18,6 +19,7 @@ const imageUrls = import.meta.glob<string>('/src/assets/*/**/*.{png,jpg}', { eag
 const sceneTitles = [
     { id: 'market', title: 'Market stall' },
     { id: 'storage-room', title: 'Storage room' },
+    { id: 'thrift', title: 'Thrift store' },
 ];
 
 export const scenes = sceneTitles
@@ -37,7 +39,11 @@ function getScene(id: string, title: string) {
         width: hotspots.scene.width,
         height: hotspots.scene.height,
         items: hotspots.items.map((item) => {
-            return { ...item, url: getAsset(imageUrls, `/src/assets/${id}/${item.image}`) };
+            return {
+                ...item,
+                url: getAsset(imageUrls, `/src/assets/${id}/${item.image}`),
+                iconUrl: getAsset(imageUrls, `/src/assets/${id}/${item.icon}`),
+            };
         }),
     };
 }
